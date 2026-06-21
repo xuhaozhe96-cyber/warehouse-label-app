@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Warehouse Label App v15.4</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#111827;--muted:#6b7280;--line:#d1d5db;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--side:#111827;--side2:#1f2937}
+*{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:var(--side);color:#fff;padding:18px;display:flex;flex-direction:column;gap:8px}.brand{font-size:20px;font-weight:900;line-height:1.15;margin-bottom:12px}.brand small{display:block;color:#9ca3af;font-size:12px;margin-top:4px}.nav{border:0;width:100%;text-align:left;background:transparent;color:#e5e7eb;padding:12px;border-radius:10px;font-weight:800;cursor:pointer}.nav:hover,.nav.active{background:var(--side2);color:#fff}.sideBottom{margin-top:auto;font-size:12px;color:#9ca3af;line-height:1.4}.main{padding:18px;max-width:1280px;width:100%;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.title{font-size:26px;font-weight:900}.version{color:var(--muted);font-size:13px}.autosave{font-size:13px;color:var(--green);font-weight:800}.card{background:var(--card);border:1px solid #e5e7eb;border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);margin-top:14px}.grid{display:grid;grid-template-columns:420px 1fr;gap:16px}.hidden{display:none!important} h2{margin:0 0 12px} label{display:block;font-weight:800;margin:12px 0 6px} input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:18px;background:#fff} input:disabled{background:#f3f4f6;color:#111827;font-weight:800} textarea{min-height:70px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:10px;padding:12px 14px;font-weight:900;cursor:pointer;font-size:15px}.primary{background:var(--blue);color:#fff}.green{background:var(--green);color:#fff}.light{background:#e5e7eb;color:#111827}.red{background:var(--red);color:#fff}.wide{width:100%}.hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.35}.current{font-size:28px;font-weight:900;letter-spacing:.5px;padding:12px;border:2px dashed #cbd5e1;border-radius:12px;text-align:center;background:#f8fafc;margin-top:8px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:13px}.stat .n{font-size:28px;font-weight:900}.stat .t{color:var(--muted);font-size:13px;font-weight:800}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.sumBox{border:1px solid #e5e7eb;border-radius:12px;padding:12px;background:#f9fafb}.sumWh{font-size:18px;font-weight:900}.sumNums{font-size:14px;margin-top:5px}.bigNum{font-size:22px;font-weight:900}.directory{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.dirBtn{text-align:left;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px;cursor:pointer}.dirBtn:hover{border-color:#60a5fa;background:#eff6ff}.dirActive{background:#dbeafe!important;border-color:#60a5fa}.dirLine{display:flex;justify-content:space-between;gap:8px}.dirSmall{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}.search{max-width:420px;margin-bottom:12px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top}th{background:#f9fafb}.smallbtn{padding:7px 9px;border-radius:8px;font-size:12px;margin:2px}.pill{display:inline-block;background:#e5e7eb;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:900}.warning{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:10px;font-size:13px;font-weight:800;margin-top:10px}
+
+.sidePanel{margin-top:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;color:#e5e7eb}
+.sidePanel h3{margin:0 0 8px;font-size:14px;color:#fff}
+.sideHint{font-size:11px;color:#9ca3af;margin-bottom:8px;line-height:1.35}
+.cmItem{position:relative;border-top:1px solid rgba(255,255,255,.12);padding:7px 2px;cursor:help}
+.cmItem:first-of-type{border-top:0}
+.cmTop{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:900}
+.cmName{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmMeta{font-size:11px;color:#9ca3af;margin-top:2px}
+.cmItem .tip{left:220px;top:0;min-width:250px;max-width:360px}
+.cmItem:hover .tip{display:block}
+
+.hasTip{position:relative;cursor:help}
+.tip{display:none;position:absolute;z-index:9999;left:10px;top:calc(100% + 8px);min-width:220px;max-width:360px;background:#111827;color:#fff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;box-shadow:0 10px 25px rgba(0,0,0,.25);white-space:normal}
+.hasTip:hover .tip{display:block}
+.tipRight{left:auto;right:10px}.tipTitle{font-weight:900;margin-bottom:6px;color:#bfdbfe}.tipRow{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid rgba(255,255,255,.12);padding:2px 0}.tipTotal{color:#86efac;font-weight:900;margin-top:6px}.dpdCtns{font-size:30pt;font-weight:900;color:#111;margin-top:.25in}.dpdCtns small{font-size:16pt;color:#777}
+#toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;border-radius:12px;padding:12px 16px;font-weight:900;box-shadow:0 10px 25px rgba(0,0,0,.25);z-index:10000;display:none}
+#toast.show{display:block}
+.targetForm{display:grid;grid-template-columns:1fr 82px;gap:6px;margin-top:8px}.targetForm input{padding:7px;border-radius:8px;font-size:12px}.targetForm button{padding:7px 8px;border-radius:8px;font-size:12px}.targetRow{position:relative;border-top:1px solid rgba(255,255,255,.12);padding:7px 2px;cursor:help}.targetTop{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:900}.targetMeta{font-size:11px;color:#9ca3af;margin-top:2px}.remainingOk{color:#86efac}.remainingWarn{color:#fbbf24}.remainingOver{color:#fca5a5}.miniBtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.18);padding:4px 6px;border-radius:6px;font-size:10px;margin-left:4px}
+
+#printArea{display:none}.label4x6{width:4in;height:6in;background:white;color:black;padding:.12in .16in;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:hidden;font-family:Arial,Helvetica,sans-serif;border:0}.labelDate{font-size:34pt;font-weight:900;text-align:center;line-height:1;border-bottom:4px solid #000;padding-bottom:.06in;margin-bottom:.08in}.labelPallet{font-size:24pt;font-weight:900;text-align:center;line-height:1.05;margin:.03in 0}.barcodeBox{width:100%;height:1.35in;display:flex;align-items:center;justify-content:center;margin:.03in 0}.barcodeBox svg{width:100%;height:100%}.labelText{font-size:18pt;font-weight:900;line-height:1.12;margin-top:.04in;word-break:break-word}.labelMark{font-size:17pt}.labelWh{font-size:32pt;text-align:center;border:4px solid #000;padding:.06in;margin:.06in 0;font-weight:900}.labelNote{font-size:14pt;font-weight:800;line-height:1.1;margin-top:.03in;white-space:pre-wrap;overflow:hidden}.labelFooter{margin-top:auto;display:flex;justify-content:space-between;font-size:10pt;font-weight:700;border-top:2px solid #000;padding-top:.03in}.labelDPD{width:4in;height:6in;background:#fff;color:#111;padding:.18in .20in;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden;font-family:Arial,Helvetica,sans-serif;border:0}.dpdTop{width:100%;text-align:center;margin-top:.12in}.dpdContainer{font-size:28pt;font-weight:900;color:#777;line-height:1.05}.dpdDate{font-size:32pt;font-weight:400;color:#777;line-height:1.15}.dpdDate b{font-weight:900;color:#777}.dpdMain{font-size:86pt;font-weight:900;letter-spacing:1px;margin-top:.45in;color:#000;line-height:1}.dpdFooter{width:100%;margin-top:auto;border-top:2px solid #eee;padding-top:.08in;text-align:right;font-size:16pt;color:#9ca3af;letter-spacing:5px}.dpdSmall{font-size:10pt;color:#aaa;letter-spacing:0;margin-top:.05in;text-align:right;width:100%}
+@page{size:4in 6in;margin:0}@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{display:block!important;position:fixed;left:0;top:0;width:4in;height:6in}.label4x6,.labelDPD{width:4in;height:6in}.app{display:none!important}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:relative}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">CargoMove<br>Label System<small>v15.4 · HTML local version</small></div>
+    <button class="nav active" data-page="label" onclick="showPage('label')">🖨 标签打印 / Label Printing</button>
+    <button class="nav" data-page="history" onclick="showPage('history')">📂 柜号历史 / Container History</button>
+    <button class="nav" data-page="dashboard" onclick="showPage('dashboard')">📊 统计看板 / Dashboard</button>
+    <button class="nav" data-page="settings" onclick="showPage('settings')">⚙️ 设置 / Settings</button>
+    <div class="sidePanel">
+      <h3>🎯 目的地目标 / Destination Targets</h3>
+      <div class="sideHint">输入每个目的地总箱数，系统自动算还差多少。鼠标放上去看对应板号。 / Enter target cartons for each destination. Hover to see pallets. 下拉框只显示当前柜已经录入过的地址。</div>
+      <div class="targetForm"><input id="targetWhCode" list="recordedWarehouseList" placeholder="选择已录入地址 / recorded WH"><input id="targetWhTotal" type="number" min="0" placeholder="总箱数 / Total"></div>
+      <button class="miniBtn" onclick="setWarehouseTarget()">设置/更新 Set / Update</button>
+      <div id="warehouseTargetSidebar"></div>
+    </div>
+    <div class="sidePanel">
+      <h3>📦 箱号目标 / Carton Mark Targets</h3>
+      <div class="sideHint">输入每个箱号总箱数，系统自动算还差多少。鼠标放上去看在哪些板上。 / Enter target cartons for each carton mark. Hover to see pallets. 下拉框只显示当前柜已经录入过的箱号。</div>
+      <div class="targetForm"><input id="targetCmCode" list="recordedCartonMarkList" placeholder="选择已录入箱号 / recorded Carton Mark"><input id="targetCmTotal" type="number" min="0" placeholder="总箱数 / Total"></div>
+      <button class="miniBtn" onclick="setCartonMarkTarget()">设置/更新 Set / Update</button>
+      <div id="cartonMarkTargetSidebar"></div>
+    </div>
+    <div class="sidePanel">
+      <h3>📦 箱号总数 / Carton Mark Totals</h3>
+      <div class="sideHint">鼠标放在箱号上，会显示在哪些板上，以及每板多少箱。 / Hover on a carton mark to see pallets and cartons.</div>
+      <div id="cartonMarkSidebar"></div>
+    </div>
+    <div class="sideBottom">Data auto-saves in this browser.<br>Use 导出 Excel / Export Excel/备份 / Backup regularly.</div>
+  </aside>
+  <main class="main">
+    <div class="top"><div><div class="title" id="pageTitle">Label Printing</div><div class="version">4×6 vertical label · bilingual · targets & remaining cartons</div></div><div style="display:flex;gap:8px;align-items:center"><button class="green" onclick="exportCSV()">导出 Excel / Export Excel</button><button class="light" onclick="downloadBackup()">备份 / Backup</button><div id="saveStatus" class="autosave">Saved</div></div></div>
+
+    <section id="page-label" class="page">
+      <div class="grid">
+        <div class="card">
+          <h2>当前柜号 / 当前柜号 / Current Container</h2>
+          <label>柜号 / Container No</label><input id="containerNo" placeholder="EGSU6479345" autocomplete="off" />
+          <div class="btns"><button class="primary" onclick="startContainer()">开始柜子 / Start Container</button><button class="light" onclick="endContainer()">结束柜子 / End Container</button></div>
+          <div class="hint">Container 开始后会锁住，不能改柜号。结束后才能开始新柜。 / Container locks after start. End it before starting a new one.</div>
+          <h2 style="margin-top:20px">下一张标签 / Next Label</h2>
+          <div class="current" id="currentPallet">-</div>
+          <label>箱号 / Carton Mark</label><input id="cartonMark" list="cartonMarkList" autocomplete="off" />
+          <datalist id="cartonMarkList"><option value="MIX"></datalist>
+          <div class="row"><div><label>箱数 / Cartons</label><input id="cartons" type="number" min="0" placeholder="40" /></div><div><label>仓库代码 / Warehouse Code</label><input id="warehouse" list="warehouseList" placeholder="BHX4" autocomplete="off" /></div></div>
+          <datalist id="warehouseList"><option value="BHX4"><option value="LBA4"><option value="LBA8"><option value="BHX8"><option value="DINGMING"><option value="DPD"></datalist>
+          <datalist id="recordedWarehouseList"></datalist>
+          <datalist id="recordedCartonMarkList"></datalist>
+          <label>备注 / Note</label><textarea id="note"></textarea>
+          <div class="btns"><button class="green wide" onclick="printAndSave()">打印并保存 / Print & Save</button><button class="light" onclick="clearEntry()">清空当前输入 / Clear Current Entry</button><button class="light" onclick="undoLast()">撤销上一张 / Undo Last</button></div>
+          <div class="hint">Warehouse 可输入 BH / LB / DIN / DP 后自动补全。选择 DPD 会使用 DPD 特殊标签，并从 DPD Pallet 1 单独编号。 / Type BH, LB, DIN or DP to autocomplete. DPD uses a separate DPD label and starts from DPD Pallet 1.</div>
+        </div>
+        <div>
+          <div class="card"><h2>当前统计 / Current Dashboard</h2><div class="stats" id="quickStats"></div></div>
+          <div class="card"><h2>目的地汇总 / Destination Summary</h2><div class="hint">鼠标放在每个仓库卡片上，可查看对应板号和箱数。 / Hover on each destination card to see pallets and cartons.</div><div class="summary" id="summary"></div></div>
+          <div class="card"><h2>记录 / Records</h2><div style="overflow:auto"><table><thead><tr><th>#</th><th>日期<br>Date</th><th>时间<br>Time</th><th>板号<br>Pallet</th><th>箱号<br>Carton Mark</th><th>箱数<br>CTNS</th><th>仓库<br>WH</th><th>备注<br>Note</th><th>操作<br>Action</th></tr></thead><tbody id="recordsBody"></tbody></table></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-history" class="page hidden">
+      <div class="card"><h2>Container History</h2><input class="search" id="historySearch" placeholder="Search container..." oninput="renderDirectory()" /><div id="containerDirectory" class="directory"></div></div>
+    </section>
+
+    <section id="page-dashboard" class="page hidden">
+      <div class="card"><h2>全部柜子汇总 / All 柜数 / Containers Summary</h2><div class="stats" id="allStats"></div></div>
+      <div class="card"><h2>当前柜目的地汇总 / 当前 / Active Container Destination Summary</h2><div class="hint">鼠标放在仓库卡片上显示板号和箱数明细。</div><div class="summary" id="dashSummary"></div></div>
+    </section>
+
+    <section id="page-settings" class="page hidden">
+      <div class="card"><h2>设置 / Settings</h2><div class="warning">这里没有 Clear All Records。为了安全，不提供一键清空按钮。</div><p class="hint">如果要转移电脑，请先点右上角 备份 / Backup 下载 JSON，再把 HTML 和备份文件一起保存。</p></div>
+    </section>
+  </main>
+</div>
+<div id="printArea"></div>
+<div id="toast"></div>
+<script>
+const COMMON_WH=['BHX4','LBA4','LBA8','BHX8','DINGMING','DPD'];
+const STORE_KEY='warehouseLabelAppV14'; const OLD_KEYS=['warehouseLabelAppV13','warehouseLabelAppV12','warehouseLabelAppV11','warehouseLabelAppV10'];
+let app={active:'',containers:{}}; const $=id=>document.getElementById(id);
+function blankContainer(c){return {container:c,next:1,dpdNext:1,records:[],draft:{cartonMark:'',cartons:'',warehouse:'',note:''},targets:{warehouse:{},cartonMark:{}},closed:false,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
+function pad(n){return String(n).padStart(2,'0')} function todayLabel(){return new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase()} function todayCSV(){return new Date().toLocaleDateString('en-GB')} function timeNow(){return new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
+function getState(){return app.active?app.containers[app.active]:null} function ensureTargets(st){if(!st)return; if(!st.targets)st.targets={warehouse:{},cartonMark:{}}; if(!st.targets.warehouse)st.targets.warehouse={}; if(!st.targets.cartonMark)st.targets.cartonMark={};} function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function markSaved(){ $('saveStatus').textContent='已保存 / Saved '+timeNow(); } function touch(st){if(st)st.updatedAt=new Date().toISOString()} function save(){touch(getState()); localStorage.setItem(STORE_KEY,JSON.stringify(app)); markSaved(); renderDirectory(); renderAllStats();}
+function load(){let loaded=false; try{let s=localStorage.getItem(STORE_KEY); if(!s){for(const k of OLD_KEYS){s=localStorage.getItem(k); if(s)break;}} if(s){app=JSON.parse(s); loaded=true;}}catch(e){} if(!loaded)app={active:'',containers:{}}; if(!app.containers)app={active:'',containers:{}}; Object.values(app.containers).forEach(st=>{recalcNext(st); ensureTargets(st);}); renderAll();}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden')); $('page-'+p).classList.remove('hidden'); document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===p)); $('pageTitle').textContent={label:'标签打印 / Label Printing',history:'柜号历史 / Container History',dashboard:'统计看板 / Dashboard',settings:'设置 / Settings'}[p]||'Label Printing'; if(p==='history')renderDirectory(); if(p==='dashboard'){renderAllStats(); renderDashSummary(); renderCartonMarkSidebar(); renderWarehouseTargetSidebar(); renderCartonMarkTargetSidebar(); renderTargetDatalists();}}
+function autoWH(v){v=String(v||'').trim().toUpperCase(); if(!v)return ''; const exact=COMMON_WH.find(x=>x===v); if(exact)return exact; const hits=COMMON_WH.filter(x=>x.startsWith(v)); return hits.length===1?hits[0]:v;}
+function recalcNext(st){let normalMax=0,dpdMax=0;(st.records||[]).forEach(r=>{const wh=String(r.warehouse||'').toUpperCase(); if(wh==='DPD'){let n=Number(r.dpdSeq)||0; if(!n){const m=String(r.pallet||'').match(/(\d+)$/); if(m)n=Number(m[1])} dpdMax=Math.max(dpdMax,n)}else{const m=String(r.pallet||'').match(/-(\d+)$/); if(m)normalMax=Math.max(normalMax,Number(m[1]))}}); st.next=normalMax+1; st.dpdNext=dpdMax+1;}
+function currentPallet(){const st=getState(); if(!st)return '-'; const wh=autoWH($('warehouse').value||st.draft?.warehouse); return wh==='DPD'?`DPD Pallet ${st.dpdNext||1}`:`${st.container}-${pad(st.next||1)}`}
+function startContainer(){const c=$('containerNo').value.trim().toUpperCase(); if(!c){alert('请输入柜号。 / Please enter Container No.');return} const st=getState(); if(st&&!st.closed&&app.active!==c){alert('请先点击结束柜子，再开始新柜。 / Please click End Container before starting another container.'); $('containerNo').value=st.container; return} if(!app.containers[c])app.containers[c]=blankContainer(c); app.active=c; app.containers[c].closed=false; ensureTargets(app.containers[c]); recalcNext(app.containers[c]); save(); renderAll(); focusCartonMark();}
+function endContainer(){const st=getState(); if(!st)return; if(!confirm('结束当前柜子？ / End current container?'))return; st.closed=true; app.active=''; save(); renderAll();}
+function openContainer(c){app.active=c; app.containers[c].closed=false; ensureTargets(app.containers[c]); recalcNext(app.containers[c]); save(); renderAll(); showPage('label'); focusCartonMark();}
+function renderAll(){const st=getState(); $('containerNo').value=st?st.container:''; $('containerNo').disabled=!!(st&&!st.closed); if(st?.draft){$('cartonMark').value=st.draft.cartonMark||'';$('cartons').value=st.draft.cartons||'';$('warehouse').value=st.draft.warehouse||'';$('note').value=st.draft.note||'';} else {$('cartonMark').value='';$('cartons').value='';$('warehouse').value='';$('note').value='';} $('currentPallet').textContent=currentPallet(); renderRecords(); renderSummary(); renderQuickStats(); renderDirectory(); renderAllStats(); renderDashSummary(); renderCartonMarkSidebar(); renderWarehouseTargetSidebar(); renderCartonMarkTargetSidebar(); renderTargetDatalists();}
+function focusCartonMark(){setTimeout(()=>{const el=$('cartonMark'); if(el){el.focus(); el.select();}},80);}
+function showToast(msg){const t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>t.classList.remove('show'),1800);}
+function updateDraft(){const st=getState(); if(!st)return; st.draft={cartonMark:$('cartonMark').value.trim().toUpperCase(),cartons:$('cartons').value.trim(),warehouse:$('warehouse').value.trim().toUpperCase(),note:$('note').value.trim()}; save(); $('currentPallet').textContent=currentPallet(); renderSummary(); renderQuickStats();}
+['cartonMark','cartons','warehouse','note'].forEach(id=>$(id).addEventListener('input',updateDraft));
+$('containerNo').addEventListener('input',()=>{const st=getState(); if(st&&!st.closed){$('containerNo').value=st.container; alert('柜号已锁定，请先结束当前柜。 / Container is locked. Click End Container first.');}});
+$('warehouse').addEventListener('blur',()=>{$('warehouse').value=autoWH($('warehouse').value); updateDraft(); renderAll();}); $('warehouse').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(); $('warehouse').value=autoWH($('warehouse').value); updateDraft();}});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter' || $('page-label').classList.contains('hidden')) return;
+  const id=e.target?.id;
+  if(id==='cartonMark'){e.preventDefault(); $('cartons').focus(); $('cartons').select(); return;}
+  if(['cartons','warehouse','note'].includes(id)){
+    e.preventDefault();
+    if($('cartonMark').value.trim() && $('cartons').value.trim() && $('warehouse').value.trim()) printAndSave();
+    else {
+      if(!$('cartons').value.trim()) {$('cartons').focus(); return;}
+      if(!$('warehouse').value.trim()) {$('warehouse').focus(); return;}
+    }
+  }
+});
+function validate(){const st=getState(); if(!st||!st.container){alert('请输入柜号并点击开始柜子。 / Please enter Container No and click Start Container.');return false} if(!$('cartonMark').value.trim()){alert('请输入箱号。 / Please enter Carton Mark.');return false} if(!$('cartons').value.trim()){alert('请输入箱数。 / Please enter Cartons.');return false} if(!$('warehouse').value.trim()){alert('请输入仓库代码。 / Please enter Warehouse Code.');return false} return true;}
+function printAndSave(){if(!validate())return; const st=getState(); $('warehouse').value=autoWH($('warehouse').value); const wh=$('warehouse').value.trim().toUpperCase(); const isDPD=wh==='DPD'; const seq=isDPD?(st.dpdNext||1):(st.next||1); const rec={date:todayCSV(),dateLabel:todayLabel(),time:timeNow(),container:st.container,pallet:isDPD?`DPD Pallet ${seq}`:`${st.container}-${pad(seq)}`,dpdSeq:isDPD?seq:'',labelType:isDPD?'DPD':'BARCODE',cartonMark:$('cartonMark').value.trim().toUpperCase(),cartons:Number($('cartons').value),warehouse:wh,note:$('note').value.trim(),editedTime:''}; st.records.push(rec); if(isDPD)st.dpdNext=seq+1; else st.next=seq+1; st.draft={cartonMark:'',cartons:'',warehouse:rec.warehouse,note:''}; save(); renderAll(); printLabel(rec); showToast('✔ Saved '+rec.pallet); focusCartonMark();}
+function clearEntry(){const st=getState(); if(!st)return; st.draft={cartonMark:'',cartons:'',warehouse:st.draft.warehouse||'',note:''}; save(); renderAll();}
+function undoLast(){const st=getState(); if(!st||!st.records.length)return; if(!confirm('Remove last record?'))return; st.records.pop(); recalcNext(st); save(); renderAll();}
+function editRecord(i){const st=getState(); const r=st.records[i]; const cm=prompt('Edit Carton Mark / MIX:',r.cartonMark||''); if(cm===null)return; const ct=prompt('Edit Cartons / 箱数:',r.cartons??''); if(ct===null)return; if(String(ct).trim()===''||isNaN(Number(ct))){alert('Cartons must be a number.');return} const wh=prompt('Edit Warehouse Code / 仓库代码:',r.warehouse||''); if(wh===null)return; if(!String(wh).trim()){alert('Warehouse Code cannot be empty.');return} const nt=prompt('Edit Note / 备注:',r.note||''); if(nt===null)return; r.cartonMark=cm.trim().toUpperCase(); r.cartons=Number(ct); r.warehouse=autoWH(wh).toUpperCase(); r.labelType=r.warehouse==='DPD'?'DPD':'BARCODE'; if(r.warehouse==='DPD'&&!r.dpdSeq){recalcNext(st); r.dpdSeq=st.dpdNext||1; r.pallet=`DPD Pallet ${r.dpdSeq}`;} r.note=nt.trim(); r.editedTime=todayCSV()+' '+timeNow(); save(); renderAll(); if(confirm('Updated. Reprint this label now?'))printLabel(r);}
+function reprint(i){const st=getState(); if(st?.records[i])printLabel(st.records[i]);}
+function renderRecords(){const tb=$('recordsBody'); tb.innerHTML=''; const st=getState(); if(!st)return; st.records.forEach((r,i)=>{const tr=document.createElement('tr'); tr.innerHTML=`<td>${i+1}</td><td>${r.date}</td><td>${r.time}</td><td><b>${esc(r.pallet)}</b><br><span class="pill">${esc(r.labelType||'BARCODE')}</span></td><td>${esc(r.cartonMark)}</td><td>${esc(r.cartons)}</td><td><b>${esc(r.warehouse)}</b></td><td>${esc(r.note||'')}</td><td><button class='smallbtn light' onclick='editRecord(${i})'>修改 / Edit</button><button class='smallbtn light' onclick='reprint(${i})'>重打 / Reprint</button></td>`; tb.appendChild(tr);});}
+function sumsFor(st){const sums={}; (st?.records||[]).forEach(r=>{const w=r.warehouse||'UNKNOWN'; if(!sums[w])sums[w]={pallets:0,cartons:0,items:[]}; sums[w].pallets++; sums[w].cartons+=Number(r.cartons)||0; sums[w].items.push({pallet:r.pallet,cartons:Number(r.cartons)||0,cartonMark:r.cartonMark||''});}); return sums;}
+function detailTip(items,title,totalText){items=items||[]; const rows=items.map(x=>`<div class="tipRow"><span>${esc(x.pallet)}</span><b>${esc(x.cartons)} ctns</b></div>`).join(''); return `<div class="tip"><div class="tipTitle">${esc(title)}</div>${rows||'<div>还没有板 / No pallets yet.</div>'}<div class="tipTotal">${esc(totalText)}</div></div>`;}
+function allItemsFor(st){return (st?.records||[]).map(r=>({pallet:r.pallet,cartons:Number(r.cartons)||0,cartonMark:r.cartonMark||''}));}
+
+function cartonMarkSums(st){
+  const sums={};
+  (st?.records||[]).forEach(r=>{
+    const key=(r.cartonMark||'NO CARTON MARK').trim()||'NO CARTON MARK';
+    if(!sums[key])sums[key]={cartons:0,pallets:0,items:[]};
+    const c=Number(r.cartons)||0;
+    sums[key].cartons+=c;
+    sums[key].pallets++;
+    sums[key].items.push({pallet:r.pallet,cartons:c,warehouse:r.warehouse||''});
+  });
+  return sums;
+}
+function cartonMarkTip(items,title,totalText){
+  items=items||[];
+  const rows=items.map(x=>`<div class="tipRow"><span>${esc(x.pallet)}${x.warehouse?` · ${esc(x.warehouse)}`:''}</span><b>${esc(x.cartons)} ctns</b></div>`).join('');
+  return `<div class="tip"><div class="tipTitle">${esc(title)}</div>${rows||'<div>还没有板 / No pallets yet.</div>'}<div class="tipTotal">${esc(totalText)}</div></div>`;
+}
+function renderCartonMarkSidebar(){
+  const box=$('cartonMarkSidebar'); if(!box)return;
+  const st=getState(); const sums=cartonMarkSums(st); const keys=Object.keys(sums).sort((a,b)=>sums[b].cartons-sums[a].cartons || a.localeCompare(b));
+  if(!keys.length){box.innerHTML='<div class="sideHint">还没有记录 / No records yet.</div>';return;}
+  box.innerHTML=keys.map(k=>{
+    const d=sums[k];
+    return `<div class="cmItem"><div class="cmTop"><span class="cmName">${esc(k)}</span><span>${d.cartons} ctns</span></div><div class="cmMeta">${d.pallets} plts</div>${cartonMarkTip(d.items,k,`Total: ${d.pallets} plts / ${d.cartons} ctns`)}</div>`;
+  }).join('');
+}
+
+
+function recordedWarehouseCodes(st){return Object.keys(sumsFor(st||getState())).sort();}
+function recordedCartonMarks(st){return Object.keys(cartonMarkSums(st||getState())).filter(x=>x && x!=='NO CARTON MARK').sort();}
+function renderTargetDatalists(){
+  const st=getState();
+  const whList=$('recordedWarehouseList'); if(whList){whList.innerHTML=recordedWarehouseCodes(st).map(x=>`<option value="${esc(x)}"></option>`).join('');}
+  const cmList=$('recordedCartonMarkList'); if(cmList){cmList.innerHTML=recordedCartonMarks(st).map(x=>`<option value="${esc(x)}"></option>`).join('');}
+}
+function isRecordedWarehouse(code){return recordedWarehouseCodes(getState()).includes(String(code||'').trim().toUpperCase());}
+function isRecordedCartonMark(code){return recordedCartonMarks(getState()).includes(String(code||'').trim().toUpperCase());}
+
+function remainingClass(rem){return rem===0?'remainingOk':(rem>0?'remainingWarn':'remainingOver')}
+function formatRemaining(rem){return rem>0?`缺 ${rem}`:(rem===0?'完成':`超 ${Math.abs(rem)}`)}
+function setWarehouseTarget(){const st=getState(); if(!st){alert('请先开始/打开一个柜子。 / Please start/open a container first.');return} ensureTargets(st); const wh=String($('targetWhCode').value||'').trim().toUpperCase(); const total=Number($('targetWhTotal').value); if(!wh||isNaN(total)){alert('请选择已录入的目的地并输入目标总箱数。 / Choose a recorded destination and enter target cartons.');return} if(!isRecordedWarehouse(wh)){alert('这个目的地还没有在当前柜记录里出现。请先打印/保存一条该目的地记录。 / This destination has not been recorded in this container yet. Save a record for it first.');return} st.targets.warehouse[wh]=total; $('targetWhCode').value=''; $('targetWhTotal').value=''; save(); renderAll();}
+function setCartonMarkTarget(){const st=getState(); if(!st){alert('请先开始/打开一个柜子。 / Please start/open a container first.');return} ensureTargets(st); const cm=String($('targetCmCode').value||'').trim().toUpperCase(); const total=Number($('targetCmTotal').value); if(!cm||isNaN(total)){alert('请选择已录入的箱号并输入目标总箱数。 / Choose a recorded carton mark and enter target cartons.');return} if(!isRecordedCartonMark(cm)){alert('这个箱号还没有在当前柜记录里出现。请先打印/保存一条该箱号记录。 / This carton mark has not been recorded in this container yet. Save a record for it first.');return} st.targets.cartonMark[cm]=total; $('targetCmCode').value=''; $('targetCmTotal').value=''; save(); renderAll();}
+function deleteWarehouseTarget(wh){const st=getState(); if(!st)return; ensureTargets(st); delete st.targets.warehouse[wh]; save(); renderAll();}
+function deleteCartonMarkTarget(cm){const st=getState(); if(!st)return; ensureTargets(st); delete st.targets.cartonMark[cm]; save(); renderAll();}
+function renderWarehouseTargetSidebar(){const box=$('warehouseTargetSidebar'); if(!box)return; const st=getState(); if(!st){box.innerHTML='<div class="sideHint">没有当前柜 / No active container.</div>';return} ensureTargets(st); const sums=sumsFor(st); const targets=st.targets.warehouse||{}; const keys=Array.from(new Set([...Object.keys(targets),...Object.keys(sums)])).sort(); if(!keys.length){box.innerHTML='<div class="sideHint">还没有目标 / No targets yet.</div>';return} box.innerHTML=keys.map(k=>{const actual=sums[k]?.cartons||0; const plts=sums[k]?.pallets||0; const target=Number(targets[k]||0); const rem=target?target-actual:0; const items=sums[k]?.items||[]; const status=target?`Target ${target} / Done ${actual} / <span class="${remainingClass(rem)}">${formatRemaining(rem)}</span>`:`Done ${actual} ctns`; return `<div class="targetRow hasTip"><div class="targetTop"><span>${esc(k)}</span><span>${target?`${actual}/${target}`:actual} ctns</span></div><div class="targetMeta">${plts} plts · ${status}${target?` <button class="miniBtn" onclick="event.stopPropagation();deleteWarehouseTarget('${esc(k)}')">x</button>`:''}</div>${detailTip(items,k+' pallets',target?`Target: ${target} / Done: ${actual} / ${formatRemaining(rem)}`:`Done: ${actual} ctns`)}</div>`}).join('');}
+function renderCartonMarkTargetSidebar(){const box=$('cartonMarkTargetSidebar'); if(!box)return; const st=getState(); if(!st){box.innerHTML='<div class="sideHint">没有当前柜 / No active container.</div>';return} ensureTargets(st); const sums=cartonMarkSums(st); const targets=st.targets.cartonMark||{}; const keys=Array.from(new Set([...Object.keys(targets),...Object.keys(sums)])).sort(); if(!keys.length){box.innerHTML='<div class="sideHint">还没有目标 / No targets yet.</div>';return} box.innerHTML=keys.map(k=>{const actual=sums[k]?.cartons||0; const plts=sums[k]?.pallets||0; const target=Number(targets[k]||0); const rem=target?target-actual:0; const items=sums[k]?.items||[]; const status=target?`Target ${target} / Done ${actual} / <span class="${remainingClass(rem)}">${formatRemaining(rem)}</span>`:`Done ${actual} ctns`; return `<div class="targetRow hasTip"><div class="targetTop"><span class="cmName">${esc(k)}</span><span>${target?`${actual}/${target}`:actual} ctns</span></div><div class="targetMeta">${plts} plts · ${status}${target?` <button class="miniBtn" onclick="event.stopPropagation();deleteCartonMarkTarget('${esc(k)}')">x</button>`:''}</div>${cartonMarkTip(items,k,target?`Target: ${target} / Done: ${actual} / ${formatRemaining(rem)}`:`Done: ${actual} ctns`)}</div>`}).join('');}
+
+function renderSummary(){renderSummaryTo('summary',sumsFor(getState()));} function renderDashSummary(){renderSummaryTo('dashSummary',sumsFor(getState()));}
+function renderSummaryTo(id,sums){const box=$(id); if(!box)return; box.innerHTML=''; const keys=Object.keys(sums).sort(); if(!keys.length){box.innerHTML='<div class="hint">还没有记录 / No records yet.</div>';return} keys.forEach(k=>{const d=document.createElement('div');d.className='sumBox hasTip'; const total=`Total: ${sums[k].pallets} plts / ${sums[k].cartons} ctns`; d.innerHTML=`<div class='sumWh'>${esc(k)}</div><div class='sumNums'><span class='bigNum'>${sums[k].pallets}</span> plts</div><div class='sumNums'><span class='bigNum'>${sums[k].cartons}</span> ctns</div>${detailTip(sums[k].items,k+' pallets',total)}`; box.appendChild(d);});}
+function renderQuickStats(){const st=getState(); const totalP=st?.records?.length||0,totalC=(st?.records||[]).reduce((a,r)=>a+(Number(r.cartons)||0),0), wh=Object.keys(sumsFor(st)).length; const tip=detailTip(allItemsFor(st),'All Pallets & Cartons',`Total: ${totalP} plts / ${totalC} ctns`).replace('class="tip"','class="tip tipRight"'); $('quickStats').innerHTML=`<div class='stat'><div class='n'>${totalP}</div><div class='t'>总板数 / Total Pallets</div></div><div class='stat hasTip'><div class='n'>${totalC}</div><div class='t'>总箱数 / Total Cartons</div>${tip}</div><div class='stat'><div class='n'>${wh}</div><div class='t'>目的地 / Destinations</div></div><div class='stat'><div class='n'>${st?esc(st.container):'-'}</div><div class='t'>当前柜号 / Current Container</div></div>`;}
+function renderAllStats(){const all=Object.values(app.containers||{}); const p=all.reduce((a,s)=>a+(s.records?.length||0),0); const c=all.reduce((a,s)=>a+(s.records||[]).reduce((x,r)=>x+(Number(r.cartons)||0),0),0); $('allStats').innerHTML=`<div class='stat'><div class='n'>${all.length}</div><div class='t'>柜数 / Containers</div></div><div class='stat'><div class='n'>${p}</div><div class='t'>总板数 / Total Pallets</div></div><div class='stat'><div class='n'>${c}</div><div class='t'>总箱数 / Total Cartons</div></div><div class='stat'><div class='n'>${app.active||'-'}</div><div class='t'>当前 / Active</div></div>`;}
+function renderDirectory(){const box=$('containerDirectory'); if(!box)return; const q=($('historySearch')?.value||'').trim().toUpperCase(); const items=Object.values(app.containers||{}).filter(st=>!q||st.container.includes(q)).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')); if(!items.length){box.innerHTML='<div class="hint">还没有柜号 / No containers yet.</div>';return} box.innerHTML=''; items.forEach(st=>{const whs=[...new Set((st.records||[]).map(r=>r.warehouse).filter(Boolean))].join(', ')||'-'; const c=(st.records||[]).reduce((a,r)=>a+(Number(r.cartons)||0),0); const btn=document.createElement('button'); btn.className='dirBtn'+(app.active===st.container?' dirActive':''); btn.onclick=()=>openContainer(st.container); btn.innerHTML=`<div class='dirLine'><b>${esc(st.container)}</b><span>${st.records.length} plts</span></div><div class='dirSmall'>${c} ctns · WH: ${esc(whs)} ${st.closed?'· Ended':''}</div><div class='dirSmall'>Updated: ${esc(new Date(st.updatedAt||st.createdAt).toLocaleString('en-GB'))}</div>`; box.appendChild(btn);});}
+const CODE128_PATTERNS=['212222','222122','222221','121223','121322','131222','122213','122312','132212','221213','221312','231212','112232','122132','122231','113222','123122','123221','223211','221132','221231','213212','223112','312131','311222','321122','321221','312212','322112','322211','212123','212321','232121','111323','131123','131321','112313','132113','132311','211313','231113','231311','112133','112331','132131','113123','113321','133121','313121','211331','231131','213113','213311','213131','311123','311321','331121','312113','312311','332111','314111','221411','431111','111224','111422','121124','121421','141122','141221','112214','112412','122114','122411','142112','142211','241211','221114','413111','241112','134111','111242','121142','121241','114212','124112','124211','411212','421112','421211','212141','214121','412121','111143','111341','131141','114113','114311','411113','411311','113141','114131','311141','411131','211412','211214','211232','2331112'];
+function code128BValues(str){let vals=[104]; for(const ch of String(str)){const code=ch.charCodeAt(0); if(code>=32&&code<=126)vals.push(code-32)} let checksum=vals[0]; for(let i=1;i<vals.length;i++)checksum+=vals[i]*i; vals.push(checksum%103); vals.push(106); return vals;}
+function barcodeSvg(str){const vals=code128BValues(str); let modules=[]; vals.forEach(v=>{const p=CODE128_PATTERNS[v]; for(let i=0;i<p.length;i++)modules.push({bar:i%2===0,w:Number(p[i])})}); const total=modules.reduce((a,m)=>a+m.w,0); let x=0,rects=''; modules.forEach(m=>{if(m.bar)rects+=`<rect x="${x}" y="0" width="${m.w}" height="100"/>`; x+=m.w}); return `<svg viewBox="0 0 ${total} 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;}
+function printLabel(r){const wh=String(r.warehouse||'').toUpperCase(); let html=''; if(wh==='DPD'){const d=String(r.date||todayCSV()).split('/'); const dateHtml=d.length===3?`${d[0]}/${d[1]}/<b>${d[2]}</b>`:esc(r.date||todayCSV()); html=`<div class="labelDPD"><div class="dpdTop"><div class="dpdContainer">${esc(r.container)}</div><div class="dpdDate">${dateHtml}</div></div><div class="dpdMain">DPD</div><div class="dpdCtns">${esc(r.cartons||0)} <small>CTNS</small></div><div class="dpdFooter">${esc(String(r.dpdSeq||String(r.pallet).match(/(\d+)$/)?.[1]||'1'))} |Pallet</div><div class="dpdSmall">${esc(r.pallet)}${r.cartonMark?` · ${esc(r.cartonMark)}`:''}</div></div>`;} else {html=`<div class="label4x6"><div class="labelDate">${esc(r.dateLabel||todayLabel())}</div><div class="labelPallet">${esc(r.pallet)}</div><div class="barcodeBox">${barcodeSvg(r.pallet)}</div><div class="labelText labelMark">CARTON MARK:<br>${esc(r.cartonMark)}</div><div class="labelWh">WH: ${esc(r.warehouse)}</div><div class="labelText">${esc(r.cartons)} CTNS</div>${r.note?`<div class="labelNote">NOTE: ${esc(r.note)}</div>`:''}<div class="labelFooter"><span>${esc(r.container)}</span><span>${esc(r.time)}</span></div></div>`;} $('printArea').innerHTML=html; setTimeout(()=>window.print(),100);}
+function exportCSV(){const st=getState(); if(!st){alert('没有当前柜 / No active container. Open a container first.');return} const rows=[['Date','Time','Container','Pallet No','Label Type','DPD Seq','Carton Mark','Cartons','Warehouse Code','Note','Edited Time']].concat((st.records||[]).map(r=>[r.date,r.time,r.container,r.pallet,r.labelType||((String(r.warehouse).toUpperCase()==='DPD')?'DPD':'BARCODE'),r.dpdSeq||'',r.cartonMark,r.cartons,r.warehouse,r.note||'',r.editedTime||''])); download('warehouse_records_'+(st.container||'all')+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'));}
+function downloadBackup(){download('warehouse_backup_all_containers.json',JSON.stringify(app,null,2));} function download(filename,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+load();
+</script>
+</body>
+</html>
